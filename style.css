@@ -97,7 +97,7 @@ button {
   background:
     radial-gradient(120% 90% at 50% 0%, rgba(245, 240, 228, 0.035), transparent 55%),
     var(--color-theater);
-  transition: opacity 0.8s var(--ease-in-out);
+  transition: opacity 0.4s var(--ease-in-out);
 }
 
 #startOverlay.faded {
@@ -158,17 +158,15 @@ button {
   display: flex;
   flex-direction: row;
   align-items: stretch;
-  width: min(460px, 92vw);
+  width: min(568px, 92vw);
   border-radius: 8px;
-  overflow: hidden;
-  background: var(--ticket-paper, #F5F0E4);
   color: var(--ink-strong, #2E2B26);
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.06),
     0 30px 70px rgba(0, 0, 0, 0.55),
     0 6px 18px rgba(0, 0, 0, 0.4);
   transform: rotate(-0.6deg);
-  animation: ticketIn 0.65s var(--ticket-spring, cubic-bezier(0.34, 1.56, 0.64, 1)) 0.15s both;
+  animation: ticketIn 0.28s var(--ease-in-out);
 }
 
 .ticket-main {
@@ -178,7 +176,10 @@ button {
   flex-direction: column;
   justify-content: center;
   gap: 12px;
-  padding: 30px 30px 30px 32px;
+  padding: 32px;
+  border-radius: 8px 0 0 8px;
+  background: var(--ticket-paper, #F5F0E4);
+  transition: transform 0.32s var(--ease-out);
 }
 
 .eyebrow {
@@ -191,7 +192,7 @@ button {
 }
 
 .title {
-  font-size: clamp(22px, 5.4vw, 27px);
+  font-size: clamp(22px, 5.4vw, 32px);
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.2;
@@ -200,9 +201,8 @@ button {
 
 .seat-line {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: rgba(46, 43, 38, 0.62);
+  font-size: 13px;
+  color: var(--ink-strong, #2E2B26);
   padding-top: 10px;
   border-top: 1px solid rgba(46, 43, 38, 0.14);
 }
@@ -210,7 +210,7 @@ button {
 /* 副券：撕孔列 + 虚线撕线 */
 .stub {
   position: relative;
-  flex: 0 0 128px;
+  flex: 0 0 156px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -218,7 +218,18 @@ button {
   gap: 8px;
   padding: 18px 12px;
   overflow: hidden;
+  border-radius: 0 8px 8px 0;
   background: var(--stub-paper, #EDE7D6);
+  transform-origin: left center;
+  transition: transform 0.32s var(--ease-out);
+}
+
+#startOverlay.faded .ticket-main {
+  transform: translateX(-5px);
+}
+
+#startOverlay.faded .stub {
+  transform: translate(28px, 12px) rotate(8deg);
 }
 
 /* 撕孔列：孔心压在副券左缘，左半圆被裁掉 = 打孔缺口 */
@@ -315,41 +326,20 @@ button {
 .hint {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
   max-width: 92vw;
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: center;
   color: var(--muted-bright, #8A8580);
-  animation: riseIn 0.6s var(--ease-out) 0.45s both;
 }
 
-.hint-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--muted-bright, #8A8580);
-  margin-right: 2px;
+.hint-touch {
+  display: none;
 }
 
-.hint .dot {
-  margin: 0 6px;
-  color: var(--color-muted);
-}
-
-kbd {
-  display: inline-block;
-  padding: 2px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.045);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  color: var(--color-ink);
+@media (pointer: coarse), (max-width: 768px) {
+  .hint-keyboard { display: none; }
+  .hint-touch { display: inline; }
 }
 
 /* ---------- 票号牌 ---------- */
@@ -529,7 +519,7 @@ kbd {
 @keyframes ticketIn {
   from {
     opacity: 0;
-    transform: rotate(-2.4deg) translateY(34px) scale(0.97);
+    transform: rotate(-1.2deg) translateY(14px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -605,6 +595,7 @@ kbd {
 
   .ticket-main {
     padding: 26px 26px 24px;
+    border-radius: 8px 8px 0 0;
   }
 
   .stub {
@@ -613,6 +604,16 @@ kbd {
     justify-content: center;
     gap: 12px;
     padding: 14px;
+    border-radius: 0 0 8px 8px;
+    transform-origin: center top;
+  }
+
+  #startOverlay.faded .ticket-main {
+    transform: translateY(-5px);
+  }
+
+  #startOverlay.faded .stub {
+    transform: translate(10px, 26px) rotate(7deg);
   }
 
   /* 撕孔列转为顶部水平孔列 */
@@ -648,14 +649,6 @@ kbd {
     padding: 10px 18px 9px;
   }
 
-  .hint {
-    font-size: 11px;
-  }
-
-  .hint .desktop-only-label {
-    display: none;
-  }
-
   .reel-code {
     top: 12px;
     right: 12px;
@@ -683,8 +676,15 @@ kbd {
     transition-duration: 0.01ms !important;
   }
 
-  /* 交叉淡化降为瞬时切换，保留状态语义 */
-  .film {
+  .film,
+  #startOverlay,
+  .ticket-main,
+  .stub {
     transition: none;
+  }
+
+  #startOverlay.faded .ticket-main,
+  #startOverlay.faded .stub {
+    transform: none;
   }
 }

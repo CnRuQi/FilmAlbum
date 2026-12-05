@@ -40,6 +40,7 @@
   const btnNext = document.getElementById("btnNext");
   const controls = document.getElementById("controls");
   const noMaterialTip = document.getElementById("noMaterialTip");
+  const filmCount = document.getElementById("filmCount");
   const reelCode = document.getElementById("reelCode");
   const rcNum = document.getElementById("rcNum");
   const rcTotal = document.getElementById("rcTotal");
@@ -104,7 +105,9 @@
         v.removeAttribute("src");
         try {
           v.load();
-        } catch (e) {}
+        } catch (e) {
+          console.warn("[FilmAlbum] 清理探测视频元素失败:", e);
+        }
         v.remove();
         resolve(ok);
       };
@@ -157,7 +160,8 @@
   let detectDone = false; // 探测是否已完成（决定开始按钮是否需要加载反馈）
   detectPromise.then((n) => {
     detectDone = true;
-    if (n === 0) showNoMaterial(); // 探测完成即提示，无需等点击
+    if (n > 0) filmCount.textContent = n + " 卷胶片";
+    else showNoMaterial();
   });
 
   function showNoMaterial() {
@@ -165,6 +169,7 @@
     startBtn.disabled = true;
     const text = startBtn.querySelector(".btn-text");
     if (text) text.textContent = "暂无影片";
+    filmCount.hidden = true;
     if (noMaterialTip) noMaterialTip.hidden = false;
   }
 
@@ -314,7 +319,9 @@
       try {
         v.src = url;
         v.dataset.idx = String(nextIdx); // 错误事件需反查编号
-      } catch (e) {}
+      } catch (e) {
+        console.warn("[FilmAlbum] 预缓存目标视频失败:", url, e);
+      }
     }
     warmSecond(dir);
   }
@@ -360,7 +367,9 @@
     [videoA, videoB].forEach((v) => {
       try {
         v.pause();
-      } catch (e) {}
+      } catch (e) {
+        console.warn("[FilmAlbum] 停止失效视频失败:", e);
+      }
       v.onended = null;
     });
     setDisabled(btnPrev, true);
@@ -481,7 +490,9 @@
     const outV = activeVideo();
     try {
       outV.pause();
-    } catch (e) {}
+    } catch (e) {
+      console.warn("[FilmAlbum] 切换时暂停旧视频失败:", e);
+    }
     outV.onended = null;
 
     const nextV = inactiveVideo();
@@ -555,13 +566,16 @@
     bgm.volume = 0.75;
     swallow(bgm.play());
 
+    const transferFocus = overlay.contains(document.activeElement);
     overlay.classList.add("faded");
-    setTimeout(() => overlay.classList.add("hidden"), 800);
+    overlay.inert = true;
+    setTimeout(() => overlay.classList.add("hidden"), 420);
 
     setTimeout(() => {
       ensureRound();
       syncControlState();
-      controls.classList.remove("hidden"); // 开始放映后显示底部控制区
+      controls.classList.remove("hidden");
+      if (transferFocus) btnNext.focus({ preventScroll: true });
       rcTotal.textContent = "/ " + pad2(SP_COUNT);
       reelCode.classList.add("on");
       const v = videoA;
@@ -627,6 +641,7 @@
     const audible = !bgm.muted && !bgm.paused;
     btnBgm.classList.toggle("off", !audible);
     btnBgm.setAttribute("aria-pressed", String(audible));
+    btnBgm.title = audible ? "关闭背景音乐 (M)" : "开启背景音乐 (M)";
     const morphIcon = btnBgm.querySelector("morph-icon");
     if (morphIcon) {
       const d = audible ? ICON_SOUND_D : ICON_MUTE_D;
@@ -637,11 +652,14 @@
 
   function toggleBgm() {
     if (btnBgm.classList.contains("disabled")) return; // BGM 文件缺失
-    bgm.muted = !bgm.muted;
-    if (!bgm.muted && bgm.paused) swallow(bgm.play());
+    const enableSound = bgm.muted || bgm.paused;
+    bgm.muted = !enableSound;
+    if (enableSound) swallow(bgm.play());
     try {
       localStorage.setItem(BGM_MUTED_KEY, bgm.muted ? "1" : "0");
-    } catch (e) {}
+    } catch (e) {
+      console.warn("[FilmAlbum] 无法保存背景音乐静音偏好:", e);
+    }
     syncBgmIcon();
   }
 
@@ -654,7 +672,9 @@
   // 恢复上次会话的静音偏好
   try {
     if (localStorage.getItem(BGM_MUTED_KEY) === "1") bgm.muted = true;
-  } catch (e) {}
+  } catch (e) {
+    console.warn("[FilmAlbum] 无法读取背景音乐静音偏好:", e);
+  }
   syncBgmIcon();
 
   /* ---------- 底部控制按钮 ---------- */
@@ -684,17 +704,19 @@
 
   // 键盘快捷键（带修饰键的组合留给浏览器，如 Alt+←/→ 前进后退）
   window.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!started || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    if (e.target.closest("input, textarea, select, [contenteditable]")) return;
 
     if (e.code === "Space") {
-      // 未开演或焦点在「开始放映」上时不劫持空格，保留其原生按钮激活行为
-      if (!started || document.activeElement === startBtn) return;
+      if (e.target.closest("button, a[href]")) return;
       e.preventDefault();
       goNext();
       return;
     }
-    if (e.key === "ArrowRight") goNext();
-    if (e.key === "ArrowLeft") goPrev();
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      step(e.key === "ArrowRight" ? 1 : -1);
+    }
     if (e.key === "m" || e.key === "M") {
       toggleBgm();
     }

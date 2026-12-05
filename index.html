@@ -41,7 +41,7 @@
         <div class="ticket-main">
           <p class="eyebrow">Film Album · 私人放映</p>
           <h1 class="title">胶片放映机</h1>
-          <p class="seat-line">ROW 01 · SEAT 21 · 21 ROLLS</p>
+          <p class="seat-line" id="filmCount" role="status">正在检查影片</p>
         </div>
 
         <div class="stub">
@@ -56,9 +56,8 @@
       </div>
 
       <p class="hint">
-        <span class="hint-label">桌面</span><kbd>点击</kbd><kbd>←</kbd><kbd>→</kbd><kbd>空格</kbd>
-        <span class="dot">·</span>
-        <span class="hint-label">移动端</span><kbd>底部按钮</kbd><kbd>左右滑动</kbd>
+        <span class="hint-keyboard">方向键切换影片 · M 键控制背景音乐</span>
+        <span class="hint-touch">左右滑动或使用底部按钮切换影片</span>
       </p>
     </div>
 
@@ -75,13 +74,13 @@
   </main>
 
   <!-- 底部检票台：独立于视频区域，浏览器劫持视频时按钮仍可操作 -->
-  <div id="controls" class="controls hidden">
+  <div id="controls" class="controls hidden" role="group" aria-label="放映控制">
     <button id="btnPrev" type="button" class="ctl-btn" aria-label="上一个" title="上一个 (←)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="14,6.5 8.5,12 14,17.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
 
     <!-- 背景音开关：morph-icon spring 形变（volume-2 ↔ volume-x），图标由 JS 按实际出声态驱动 -->
-    <button id="btnBgm" type="button" class="ctl-btn" aria-label="切换背景音" aria-pressed="true" title="静音/播放 (M)">
+    <button id="btnBgm" type="button" class="ctl-btn" aria-label="背景音乐" aria-pressed="false" title="开启背景音乐 (M)">
       <morph-icon class="icon-morph" icon="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728" size="19" stroke-width="1.8" reduced-motion="user"></morph-icon>
     </button>
 
