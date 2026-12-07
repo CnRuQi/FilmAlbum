@@ -18,8 +18,8 @@
 | ⚡ 双缓冲无缝切换 | 双 `<video>` 交替 + 方向感知预缓存，切换无黑屏 |
 | 📶 连续切换 | 快速连按：中间素材直接从 82 帧起播（跳过插入动画），松手 250ms 后自动停止 |
 | ⏳ 超时卫兵与兜底提示 | 切换目标加载超 10s 视为坏格静默跳过；全部素材失效时画面中央给出明确提示，不再静默黑屏 |
-| 🎛️ 底部控制区 | 上一格 / 背景音 / 下一格，**独立分区不叠视频**，浏览器劫持视频时按钮仍可点 |
-| 🎨 极简电影感 UI | 纯中性色阶深色主题、白色高对比 CTA、细描边图标、影院暗角、胶片边缘码计数器 |
+| 🎛️ 底部悬浮检票台 | 底部居中毛玻璃胶囊控制栏（上一格 / 背景音 / 下一格），独立于 `<video>` 元素且使用 `<morph-icon>` 驱动音量图标形变（含 `file://` SVG 兜底） |
+| 🎨 票根母题影院暗场 UI | 放映窗物理光锥 + 复古纸感票根打孔撕副券入场 + `100dvh` 满高银幕 + 右上角微倾 `NO.` 票号牌计数器 |
 | 🔊 背景音偏好记忆 | 静音状态写入 localStorage 刷新不丢；喇叭图标由实际播放状态驱动（自动播放被拦截时不会假亮） |
 | 🖥️ 多端操作 | 键盘 / 鼠标 / 触摸滑动 / 底部按钮四套交互 |
 
@@ -37,8 +37,11 @@ npx serve .        # 或 python -m http.server 8000
 
 ```
 index.html
+tokens.css
 style.css
 script.js
+vendor/
+└── morphicons/  # 本地自托管 <morph-icon> 图标形变组件（MIT）
 shucai/          # 素材目录（本地按指南生成后一起上传）
 ```
 
@@ -98,11 +101,15 @@ FilmAlbum/
 
 ```
 FilmAlbum/
-├── index.html          # 页面骨架（双缓冲视频 + 入场遮罩 + 底部控制区）
-├── style.css           # 极简电影感主题样式
-├── script.js           # 核心控制逻辑（状态机 / 队列 / 手势 / 预缓存）
+├── index.html          # 页面骨架（双缓冲满高银幕 + 票根检票口 + 底部悬浮检票台）
+├── tokens.css          # 影院暗场与票根母题设计令牌（对齐全站动效与语义基线）
+├── style.css           # 票根母题样式（光锥、撕孔副券、票号牌、毛玻璃控制胶囊与移动端适配）
+├── script.js           # 核心控制逻辑（状态机 / 自动探测 / 队列 / 手势 / 预缓存）
+├── vendor/
+│   └── morphicons/     # 本地自托管 <morph-icon> 自定义元素（MIT）
 ├── shucai/             # 素材目录（不入库，按上方指南放置）
-├── .gitignore          # 已忽略 shucai/
+├── .gitignore          # 已忽略 shucai/ 与 .shots/
+├── LICENSE             # MIT License
 └── README.md
 ```
 
@@ -126,15 +133,15 @@ FilmAlbum/
 - **状态机**：`BOOT → INSERT → PAUSED → RESUME → SWITCHING`，切换方向由 `pending` 队列管理
 - **帧级定格**：优先 `requestVideoFrameCallback` 追帧到 82 帧暂停，不支持时降级为 rAF 轮询
 - **连续切换队列**：按键入队，片尾消费；`PRESS_GAP` 判断「已松手」时清空剩余队列，杜绝「松手后自动走完」
-- **防劫持**：`playsinline / webkit-playsinline / x5-video-player-type=h5-page / controlslist / disablepictureinpicture` 全属性声明 + `.film{pointer-events:none}` + 点击/滑动统一由 `#theater` 容器接管
-- **底部控制区**：独立于视频区域的 flex 分区（非悬浮叠加），即使第三方内核劫持视频，按钮仍可正常操作
+- **移动端同层播放与事件接管**：`playsinline / webkit-playsinline / x5-video-player-type=h5-page / controlslist / disablepictureinpicture` 全属性声明，点击与触摸滑动手势统一由 `#theater` 容器监听接管
+- **底部悬浮检票台**：`#controls` 位于 `#theater` 外部并采用底部安全区居中固定胶囊（`position: fixed; backdrop-filter: blur(10px)`），播放时浮于 `100dvh` 满高银幕下方，背景音按钮由本地 `vendor/morphicons/` 驱动 spring 形变并在 `file://` 下自动降级为静态 SVG
 - **边界状态**：历史栈为空（无可回退）时「上一格」置灰（`.disabled`），`syncControlState()` 随每次切换实时同步
 
 ## 📝 注意事项
 
 - 播放依赖用户手势（点击「开始放映」），符合浏览器自动播放策略
 - 未放置素材时按钮显示「暂无影片」并提示放置路径；某格素材损坏会被静默跳过，不影响其余放映
-- 本项目纯静态、零依赖、零构建，修改后直接刷新即可生效
+- 本项目纯静态、零构建、零外部 CDN（仅内嵌本地 MIT 许可的 `vendor/morphicons/`），修改后直接刷新即可生效
 
 ---
 

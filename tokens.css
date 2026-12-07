@@ -15,6 +15,14 @@
   --color-rule: rgba(255, 255, 255, 0.08);
   --color-accent: #ffffff; /* 白色高对比 CTA */
 
+  /* 票根母题色板（检票口纸感票根、朱红检票钮与票号牌） */
+  --ticket-paper: #F5F0E4;
+  --stub-paper: #EDE7D6;
+  --ink-strong: #2E2B26;
+  --amber-ink: #8A6430;
+  --check: #B03A2E;
+  --muted-bright: #8A8580;
+
   /* 字体（全站统一系统栈） */
   --font-body: system-ui, -apple-system, "PingFang SC", "MiSans",
     "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
